@@ -1,4 +1,23 @@
 import axios from 'axios';
+import Cookies from 'js-cookie';
+
+const TOKEN_KEY = 'authToken';
+
+const getStoredToken = (): string | null => {
+  const cookieToken = Cookies.get(TOKEN_KEY);
+  if (cookieToken) return cookieToken;
+  return typeof window !== 'undefined' ? localStorage.getItem(TOKEN_KEY) : null;
+};
+
+const storeToken = (token: string) => {
+  Cookies.set(TOKEN_KEY, token, { expires: 7, path: '/' });
+  if (typeof window !== 'undefined') localStorage.setItem(TOKEN_KEY, token);
+};
+
+const removeStoredToken = () => {
+  Cookies.remove(TOKEN_KEY, { path: '/' });
+  if (typeof window !== 'undefined') localStorage.removeItem(TOKEN_KEY);
+};
 
 // Variáveis para controle de refresh token
 let isRefreshing = false;
@@ -22,7 +41,7 @@ const api = axios.create({
 
 api.interceptors.request.use(async (config) => {
   if (typeof window !== 'undefined') {
-    const token = localStorage.getItem('authToken');
+    const token = getStoredToken();
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
@@ -61,7 +80,7 @@ api.interceptors.response.use(
       isRefreshing = true;
 
       try {
-        const currentToken = localStorage.getItem('authToken');
+        const currentToken = getStoredToken();
         
         const refreshApi = axios.create({
             baseURL: api.defaults.baseURL,
@@ -80,7 +99,7 @@ api.interceptors.response.use(
         if (response.data && response.data.token) {
           const newToken = response.data.token;
           
-          localStorage.setItem('authToken', newToken);
+          storeToken(newToken);
           
           api.defaults.headers.common['Authorization'] = 'Bearer ' + newToken;
           
@@ -93,7 +112,7 @@ api.interceptors.response.use(
         }
       } catch (refreshError) {
         processQueue(refreshError, null);
-        localStorage.removeItem('authToken');
+        removeStoredToken();
         if (typeof window !== 'undefined') {
           window.location.href = '/signin';
         }
