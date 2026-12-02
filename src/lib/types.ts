@@ -158,6 +158,9 @@ export interface Evento {
   slug?: string | null;
   descricao?: string | null;
   imagem?: string | null;
+  apoioInstitucionalNome?: string | null;
+  apoioInstitucionalLogo?: string | null;
+  apoioInstitucionalUrl?: string | null;
   local?: string | null;
   dataInicio?: string | null;
   dataFim?: string | null;

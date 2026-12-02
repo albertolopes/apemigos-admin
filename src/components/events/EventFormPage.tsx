@@ -16,6 +16,9 @@ const emptyForm: Partial<Evento> = {
   slug: '',
   descricao: '',
   imagem: '',
+  apoioInstitucionalNome: '',
+  apoioInstitucionalLogo: '',
+  apoioInstitucionalUrl: '',
   local: '',
   dataInicio: null,
   dataFim: null,
@@ -182,6 +185,18 @@ export default function EventFormPage({ eventId }: { eventId?: number }) {
           <div>
             <Label>Imagem</Label>
             <Input value={form.imagem || ''} placeholder="URL da imagem" onChange={(event) => updateField('imagem', event.target.value)} />
+          </div>
+          <div>
+            <Label>Apoio institucional</Label>
+            <Input value={form.apoioInstitucionalNome || ''} placeholder="Nome da instituição apoiadora" onChange={(event) => updateField('apoioInstitucionalNome', event.target.value)} />
+          </div>
+          <div>
+            <Label>Logo do apoiador</Label>
+            <Input value={form.apoioInstitucionalLogo || ''} placeholder="URL do logo" onChange={(event) => updateField('apoioInstitucionalLogo', event.target.value)} />
+          </div>
+          <div className="md:col-span-2">
+            <Label>Link do apoiador</Label>
+            <Input value={form.apoioInstitucionalUrl || ''} placeholder="https://..." onChange={(event) => updateField('apoioInstitucionalUrl', event.target.value)} />
           </div>
           <div>
             <Label>Local</Label>
