@@ -161,6 +161,7 @@ export interface Evento {
   apoioInstitucionalNome?: string | null;
   apoioInstitucionalLogo?: string | null;
   apoioInstitucionalUrl?: string | null;
+  apoiosInstitucionais?: EventoApoioInstitucional[];
   local?: string | null;
   dataInicio?: string | null;
   dataFim?: string | null;
@@ -171,6 +172,14 @@ export interface Evento {
   totalInscricoes?: number;
   createdAt?: string;
   updatedAt?: string;
+}
+
+export interface EventoApoioInstitucional {
+  id?: number;
+  nome: string;
+  logo?: string | null;
+  url?: string | null;
+  ordem?: number;
 }
 
 export interface EventoOpcaoCampo {

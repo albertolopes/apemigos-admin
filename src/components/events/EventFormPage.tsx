@@ -8,7 +8,7 @@ import Label from '@/components/form/Label';
 import TextArea from '@/components/form/input/TextArea';
 import { useToast } from '@/hooks/useToast';
 import { createEvento, getEvento, updateEvento } from '@/lib/services/eventService';
-import type { Evento, EventoStatus } from '@/lib/types';
+import type { Evento, EventoApoioInstitucional, EventoStatus } from '@/lib/types';
 import { EVENTO_STATUS, fromDateTimeLocal, makeSlug, slugRegex, toDateTimeLocal } from './eventUtils';
 
 const emptyForm: Partial<Evento> = {
@@ -19,6 +19,7 @@ const emptyForm: Partial<Evento> = {
   apoioInstitucionalNome: '',
   apoioInstitucionalLogo: '',
   apoioInstitucionalUrl: '',
+  apoiosInstitucionais: [],
   local: '',
   dataInicio: null,
   dataFim: null,
@@ -69,6 +70,32 @@ export default function EventFormPage({ eventId }: { eventId?: number }) {
     setSlugTouched(true);
     setSlugError('');
     updateField('slug', value);
+  };
+
+  const addApoio = () => {
+    setForm((current) => ({
+      ...current,
+      apoiosInstitucionais: [
+        ...(current.apoiosInstitucionais || []),
+        { nome: '', logo: '', url: '', ordem: current.apoiosInstitucionais?.length || 0 },
+      ],
+    }));
+  };
+
+  const updateApoio = (index: number, patch: Partial<EventoApoioInstitucional>) => {
+    setForm((current) => ({
+      ...current,
+      apoiosInstitucionais: (current.apoiosInstitucionais || []).map((item, itemIndex) =>
+        itemIndex === index ? { ...item, ...patch } : item
+      ),
+    }));
+  };
+
+  const removeApoio = (index: number) => {
+    setForm((current) => ({
+      ...current,
+      apoiosInstitucionais: (current.apoiosInstitucionais || []).filter((_, itemIndex) => itemIndex !== index),
+    }));
   };
 
   const getErrorMessage = (error: unknown) => {
@@ -186,17 +213,21 @@ export default function EventFormPage({ eventId }: { eventId?: number }) {
             <Label>Imagem</Label>
             <Input value={form.imagem || ''} placeholder="URL da imagem" onChange={(event) => updateField('imagem', event.target.value)} />
           </div>
-          <div>
-            <Label>Apoio institucional</Label>
-            <Input value={form.apoioInstitucionalNome || ''} placeholder="Nome da instituição apoiadora" onChange={(event) => updateField('apoioInstitucionalNome', event.target.value)} />
-          </div>
-          <div>
-            <Label>Logo do apoiador</Label>
-            <Input value={form.apoioInstitucionalLogo || ''} placeholder="URL do logo" onChange={(event) => updateField('apoioInstitucionalLogo', event.target.value)} />
-          </div>
-          <div className="md:col-span-2">
-            <Label>Link do apoiador</Label>
-            <Input value={form.apoioInstitucionalUrl || ''} placeholder="https://..." onChange={(event) => updateField('apoioInstitucionalUrl', event.target.value)} />
+          <div className="md:col-span-2 rounded-lg border border-gray-200 p-4 dark:border-gray-700">
+            <div className="mb-4 flex items-center justify-between">
+              <Label>Apoios institucionais</Label>
+              <Button type="button" variant="outline" onClick={addApoio}>Adicionar apoiador</Button>
+            </div>
+            <div className="space-y-4">
+              {(form.apoiosInstitucionais || []).map((apoio, index) => (
+                <div key={apoio.id || index} className="grid gap-3 rounded-lg border border-gray-100 p-4 md:grid-cols-2 dark:border-gray-800">
+                  <Input value={apoio.nome || ''} placeholder="Nome da instituição" onChange={(event) => updateApoio(index, { nome: event.target.value })} />
+                  <Input value={apoio.logo || ''} placeholder="URL do logo" onChange={(event) => updateApoio(index, { logo: event.target.value })} />
+                  <Input value={apoio.url || ''} placeholder="URL do apoiador" onChange={(event) => updateApoio(index, { url: event.target.value })} />
+                  <Button type="button" variant="outline" onClick={() => removeApoio(index)}>Remover</Button>
+                </div>
+              ))}
+            </div>
           </div>
           <div>
             <Label>Local</Label>
